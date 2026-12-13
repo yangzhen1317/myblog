@@ -37,7 +37,7 @@
 
   function openLightbox(img) {
     if (!overlay || !lbImg) return;
-    lbImg.src = img.currentSrc || img.src;
+    lbImg.src = img.dataset.full || img.currentSrc || img.src;
     lbImg.alt = img.alt || '';
     var fig = img.closest('figure');
     var cap = fig && fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent.trim() : (img.alt || '');
@@ -110,6 +110,22 @@
     window.addEventListener('resize', adjustAllMermaid, { passive: true });
     window.addEventListener('load', adjustAllMermaid, { once: true });
     adjustAllMermaid();
+  }
+
+  /* --- Dynamic Outdated Article Notice (accurate even between static rebuilds) --- */
+  var noticeEl = document.querySelector('.blog-outdated-notice[data-lastmod]');
+  if (noticeEl) {
+    var rawDate = noticeEl.getAttribute('data-lastmod') || '';
+    var threshold = parseInt(noticeEl.getAttribute('data-threshold') || '180', 10);
+    var parsed = Date.parse(rawDate + 'T00:00:00Z');
+    if (!isNaN(parsed) && threshold > 0) {
+      var days = Math.floor((Date.now() - parsed) / 86400000);
+      if (days >= threshold) {
+        var daysSpan = noticeEl.querySelector('.blog-outdated-days');
+        if (daysSpan) daysSpan.textContent = String(days);
+        noticeEl.hidden = false;
+      }
+    }
   }
 })();
 </script>

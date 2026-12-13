@@ -36,9 +36,10 @@ tags:
 
 ### 成品实拍一览
 
+{{< gallery cols="2" >}}
 ![博客首页浅色模式](images/01-home-light.png "博客首页（浅色模式）：居中作者头像、简介、社交链接、近期文章与页脚菜单")
-
 ![博客首页深色模式](images/02-home-dark.png "博客首页（深色模式）：一键切换暗黑外观，高对比度护眼阅读体验")
+{{< /gallery >}}
 
 ### 技术栈为什么这样选？
 
@@ -380,9 +381,10 @@ tags: []
 
 **新建与预览效果**：运行 `hugo new content/posts/my-first-post.md` 编写正文后，执行 `hugo server` 即可看到文章详情页与按年归档列表页：
 
-![文章详情页实拍](images/03-article-toc.png "文章详情页实拍：左侧正文与代码块，右侧自动生成悬浮目录 TOC")
-
-![文章归档列表页实拍](images/04-posts-archive.png "文章归档页实拍：按年份自动分组并展示分类标签")
+{{< gallery cols="2" >}}
+![文章详情页实拍](images/03-article-toc.png "文章详情页实拍：居中宽屏排版与代码块，右侧自动生成悬浮目录 TOC")
+![文章归档列表页实拍](images/04-posts-archive.png "文章归档页实拍：写作热力图与按年份自动分组列表")
+{{< /gallery >}}
 
 ### 3. 批量为旧笔记补全 Front Matter
 

@@ -1,0 +1,75 @@
+{{- /* 增强版全文 RSS 2.0 + content:encoded 订阅源（仅输出正文文章，自动过滤工具页与 disable_feed） */ -}}
+{{- $pctx := . -}}
+{{- if .IsHome -}}{{ $pctx = .Site }}{{- end -}}
+{{- $pages := slice -}}
+{{- if or $.IsHome $.IsSection -}}
+  {{- if $.IsHome -}}
+    {{- $pages = where $pctx.RegularPages "Section" "in" (.Site.Params.mainSections | default (slice "posts")) -}}
+  {{- else -}}
+    {{- $pages = $pctx.RegularPages -}}
+  {{- end -}}
+{{- else -}}
+  {{- $pages = $pctx.Pages -}}
+{{- end -}}
+{{- $pages = where $pages "Params.disable_feed" "ne" true -}}
+{{- $limit := .Site.Config.Services.RSS.Limit -}}
+{{- if ge $limit 1 -}}
+  {{- $pages = $pages | first $limit -}}
+{{- end -}}
+{{- $feedTitle := .Site.Title -}}
+{{- if and (not .IsHome) .Title -}}
+  {{- $feedTitle = printf "%s · %s" .Title .Site.Title -}}
+{{- end -}}
+{{- $authorName := .Site.Language.Params.Author.name | default .Site.Title -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>{{ $feedTitle }}</title>
+    <link>{{ .Permalink }}</link>
+    <description>{{ .Description | default (.Site.Language.Params.Author.headline | default .Site.Title) }}</description>
+    <generator>Hugo {{ hugo.Version }}</generator>
+    <language>{{ site.Language.Locale | default site.Language.Lang }}</language>
+    {{- with .Site.Copyright }}
+    <copyright>{{ . | plainify }}</copyright>
+    {{- else }}
+    <copyright>© {{ now.Format "2006" }} {{ $authorName }}</copyright>
+    {{- end }}
+    {{- if gt (len $pages) 0 }}
+    <lastBuildDate>{{ (index $pages 0).Lastmod.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</lastBuildDate>
+    {{- else if not .Date.IsZero }}
+    <lastBuildDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</lastBuildDate>
+    {{- end }}
+    {{- with .OutputFormats.Get "RSS" }}
+    {{ printf "<atom:link href=%q rel=\"self\" type=%q />" .Permalink .MediaType | safeHTML }}
+    {{- end }}
+    {{- range $pages }}
+    {{- $itemTitle := .Title }}
+    {{- $itemLink := .Permalink }}
+    {{- $images := .Resources.ByType "image" }}
+    {{- $cover := $images.GetMatch (.Params.feature | default "*feature*") | default ($images.GetMatch (.Params.cover | default "*cover*")) }}
+    {{- $desc := .Description | default (.Summary | plainify | truncate 220) }}
+    {{- $safeContent := replace .Content "]]>" "]]]]><![CDATA[>" }}
+    <item>
+      <title>{{ $itemTitle }}</title>
+      <link>{{ $itemLink }}</link>
+      <pubDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</pubDate>
+      <guid isPermaLink="true">{{ $itemLink }}</guid>
+      {{- range .Params.categories }}
+      <category>{{ . }}</category>
+      {{- end }}
+      {{- range .Params.tags }}
+      <category>{{ . }}</category>
+      {{- end }}
+      <description>{{ $desc }}</description>
+      <content:encoded>{{ printf "<![CDATA[" | safeHTML }}
+        {{- with $cover -}}
+          <p><img src="{{ .Permalink }}" alt="{{ $itemTitle }}" /></p>
+        {{- end -}}
+        {{- $safeContent | safeHTML -}}
+        <hr />
+        <p>本文首发于 <a href="{{ site.BaseURL }}">{{ site.Title }}</a>，欢迎前往 <a href="{{ $itemLink }}">原文页面</a> 查看完整排版与参与评论交流。</p>
+      {{ printf "]]>" | safeHTML }}</content:encoded>
+    </item>
+    {{- end }}
+  </channel>
+</rss>

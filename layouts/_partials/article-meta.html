@@ -1,0 +1,90 @@
+{{/* Congo article-meta 扩展：保留原元数据与标签输出，并针对超过 180 天的文章追加时效性提醒 */}}
+{{ $context := . }}
+{{ $scope := default nil }}
+
+{{ if (reflect.IsMap . ) }}
+  {{ $context = .context }}
+  {{ $scope = cond (not .scope) nil .scope }}
+{{ end }}
+
+{{ with $context }}
+  {{ $meta := newScratch }}
+
+  {{ if .Params.showDate | default (.Site.Params.article.showDate | default true) }}
+    {{ $meta.Add "partials" (slice (partial "meta/date.html" .Date)) }}
+  {{ end }}
+
+  {{ if and (.Params.showDateUpdated | default (.Site.Params.article.showDateUpdated | default false)) (ne (partial "functions/date.html" .Date) (partial "functions/date.html" .Lastmod)) }}
+    {{ $meta.Add "partials" (slice (partial "meta/date-updated.html" .Lastmod)) }}
+  {{ end }}
+
+  {{ if and (.Params.showWordCount | default (.Site.Params.article.showWordCount | default false)) (ne .WordCount 0) }}
+    {{ $meta.Add "partials" (slice (partial "meta/word-count.html" .)) }}
+  {{ end }}
+
+  {{ if and (.Params.showReadingTime | default (.Site.Params.article.showReadingTime | default true)) (ne .ReadingTime 0) }}
+    {{ $meta.Add "partials" (slice (partial "meta/reading-time.html" .)) }}
+  {{ end }}
+
+  {{ if and (eq $scope "single") (.Params.showEdit | default (.Site.Params.article.showEdit | default false)) }}
+    {{ $meta.Add "partials" (slice (partial "meta/edit.html" .)) }}
+  {{ end }}
+
+  <div class="flex flex-row flex-wrap items-center">
+    {{ with ($meta.Get "partials") }}
+      {{ delimit . "<span class=\"px-2 text-primary-500\">&middot;</span>" | safeHTML }}
+    {{ end }}
+
+    {{ if and (eq $scope "single") (and .Draft .Site.Params.article.showDraftLabel) }}
+      <span class="ps-2">{{ partial "badge.html" (i18n "article.draft" | emojify) }}</span>
+    {{ end }}
+  </div>
+
+  {{ if or
+    (and (ne $scope "single") (.Params.showTaxonomies | default (.Site.Params.list.showTaxonomies | default (.Site.Params.article.showTaxonomies | default false))))
+    (and (eq $scope "single") (.Params.showTaxonomies | default (.Site.Params.article.showTaxonomies | default false)))
+  }}
+    <div class="my-1 flex flex-wrap text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+      {{ range $taxonomy, $terms := .Site.Taxonomies }}
+        {{ if (gt (len ($context.GetTerms $taxonomy)) 0) }}
+          {{ range $context.GetTerms $taxonomy }}
+            <a
+              href="{{ .Permalink }}"
+              class="mx-1 my-1 rounded-md border border-neutral-200 px-1 py-[1px] hover:border-primary-300 hover:text-primary-700 dark:border-neutral-600 dark:hover:border-primary-600 dark:hover:text-primary-400"
+              >{{ .LinkTitle }}</a
+            >
+          {{ end }}
+        {{ end }}
+      {{ end }}
+    </div>
+  {{ end }}
+
+  {{/* 文章时效性提醒：默认阈值 180 天，可在 Front Matter 设 hideOutdatedNotice: true 关闭 */}}
+  {{- if and (eq $scope "single") (eq .Section "posts") (not .Params.hideOutdatedNotice) -}}
+    {{- $refTime := .Lastmod -}}
+    {{- if $refTime.IsZero }}{{ $refTime = .Date }}{{ end -}}
+    {{- if not $refTime.IsZero -}}
+      {{- $threshold := .Params.outdatedDays | default 180 -}}
+      {{- $days := div (sub now.Unix $refTime.Unix) 86400 -}}
+      {{- $isStale := ge $days $threshold -}}
+      {{- $isZh := strings.HasPrefix (lower .Language.Lang) "zh" -}}
+      <div
+        class="blog-alert blog-alert--warning blog-outdated-notice"
+        role="note"
+        data-lastmod="{{ $refTime.Format "2006-01-02" }}"
+        data-threshold="{{ $threshold }}"
+        data-lang="{{ cond $isZh "zh" "en" }}"
+        {{- if not $isStale }} hidden{{ end }}
+      >
+        <span class="blog-alert-icon" aria-hidden="true">{{ partial "icon.html" "triangle-exclamation" }}</span>
+        <div class="blog-alert-body">
+          {{- if $isZh -}}
+            本文最后更新于 <strong>{{ $refTime.Format "2006年01月02日" }}</strong>（距今约 <span class="blog-outdated-days">{{ $days }}</span> 天），部分软件版本或配置方式可能已随时间变化，阅读时请注意核对最新官方文档。
+          {{- else -}}
+            This article was last updated on <strong>{{ $refTime.Format "2006-01-02" }}</strong> (<span class="blog-outdated-days">{{ $days }}</span> days ago). Some versions or instructions may have changed since then.
+          {{- end -}}
+        </div>
+      </div>
+    {{- end -}}
+  {{- end -}}
+{{ end }}

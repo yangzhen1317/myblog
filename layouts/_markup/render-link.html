@@ -1,0 +1,20 @@
+{{/* Markdown 链接渲染钩子：保留 Congo 站内链接解析，外链安全新标签页打开并添加轻量外链标识 */}}
+{{- $link := .Destination -}}
+{{- $isHttp := or (strings.HasPrefix $link "http://") (strings.HasPrefix $link "https://") -}}
+{{- $isOwnHost := strings.HasPrefix $link site.BaseURL -}}
+{{- $isExternal := and $isHttp (not $isOwnHost) -}}
+{{- if not $isHttp -}}
+  {{- $url := urls.Parse .Destination -}}
+  {{- if $url.Path -}}
+    {{- $fragment := "" -}}
+    {{- with $url.Fragment }}{{ $fragment = printf "#%s" . }}{{ end -}}
+    {{- with .Page.GetPage $url.Path -}}
+      {{- $link = printf "%s%s" .Permalink $fragment -}}
+    {{- else -}}
+      {{- if hasSuffix $url.Path ".md" -}}
+        {{- warnf "[CONGO] Can't resolve: %s" .Destination -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<a href="{{ $link | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $isExternal }} target="_blank" rel="noopener noreferrer" class="blog-ext-link"{{ end }}>{{- .Text | safeHTML -}}</a>

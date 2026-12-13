@@ -198,18 +198,24 @@ myblog/
 │   ├── friends.yaml                      # 友情链接顶层 YAML 数组（与 CMS 双向同步）
 │   └── tools.yaml                        # 常用工具与建站技术栈数组（与 CMS 双向同步）
 ├── layouts/                              # 针对 Congo v2 的精准局部覆盖与自定义组件
+│   ├── rss.xml                           # 增强版全文 RSS 2.0 订阅源（仅含文章、含封面与全文 CDATA）
 │   ├── _markup/                          # Markdown 渲染钩子（Render Hooks）
+│   │   ├── render-link.html              # 外链安全新标签页（noopener noreferrer）与轻巧 ↗ 标识
 │   │   └── render-table.html             # 编译期响应式表格包裹器（.blog-table-wrap）
 │   ├── _partials/                        # 局部模板扩展点（Congo v2 下划线约定）
+│   │   ├── article-meta.html             # 文章元数据扩展：内置超 180 天文章时效性提醒横幅
 │   │   ├── comments.html                 # Giscus 评论组件（多语言路径归一化 + 深浅主题实时同步）
 │   │   ├── extend-head.html              # `<head>` 扩展：相邻文章 `<link rel="prefetch">` 预取
-│   │   ├── extend-footer.html            # `<footer>` 扩展：编译期全站字数统计、原生灯箱、Mermaid 适配
+│   │   ├── extend-footer.html            # `<footer>` 扩展：全站字数统计、原生灯箱、Mermaid 与时效增强
 │   │   ├── profile.html                  # 首页 Hero 覆盖：头像取消懒加载优化 LCP 首屏呈现
-│   │   └── toc.html                      # 悬浮抽屉式文章目录骨架（挂载 toc-drawer.js）
+│   │   ├── toc.html                      # 悬浮抽屉式文章目录骨架（挂载 toc-drawer.js）
+│   │   └── meta/
+│   │       └── edit.html                 # GitHub 一键勘误链接（统一 POSIX 斜杠路径）
 │   └── _shortcodes/                      # 正文可复用短代码组件库
 │       ├── alert.html                    # 语义化四色提示框（兼容 Congo 原生 {{< alert >}}）
 │       ├── bilibili.html                 # 16:9 响应式 B 站视频嵌入短代码
 │       ├── friends.html                  # 友链卡片网格渲染器（消费 data/friends.yaml）
+│       ├── gallery.html                  # 零 JS Leaf Bundle 多图响应式相册网格（兼容灯箱）
 │       ├── heatmap.html                  # 零依赖纯 CSS Grid 近 52 周写作热力图
 │       ├── link.html                     # 站内文章带缩略图预览卡片短代码
 │       ├── mermaid.html                  # Mermaid 图表卡片容器（.blog-mermaid-wrap）
@@ -264,9 +270,12 @@ myblog/
 
 #### 3.3.2 布局与短代码组件库：`layouts/`
 
-1. **渲染钩子（`_markup/`）**
+1. **渲染钩子与订阅源（`_markup/`、`rss.xml`）**
    - [render-table.html](layouts/_markup/render-table.html)：编译期自动为所有 Markdown 表格外包 `<div class="blog-table-wrap">`，零 JS 实现桌面端全宽边框美化与移动端横向防挤压滚动。
+   - [render-link.html](layouts/_markup/render-link.html)：保留 Congo 站内链接解析，自动识别站外 `http(s)` 链接添加 `target="_blank" rel="noopener noreferrer"` 与轻巧 `↗` 视觉标识。
+   - [rss.xml](layouts/rss.xml)：覆写默认 RSS，仅输出 `posts` 正文文章（自动排除 `about`/`friends`/`random` 与 `disable_feed: true`），携带封面图、完整 `<content:encoded>` HTML 与版权尾注。
 2. **局部模板覆盖（`_partials/`）**
+   - [article-meta.html](layouts/_partials/article-meta.html) 与 [meta/edit.html](layouts/_partials/meta/edit.html)：在文章元信息区开启 GitHub 一键勘误入口（跨平台统一路径斜杠），并针对超过 180 天未更新的文章自动显示时效提醒（支持 Front Matter `hideOutdatedNotice: true` 关闭）。
    - [comments.html](layouts/_partials/comments.html)：集成 Giscus，自动去除路径首斜杠与 `en/` 前缀以实现中英文同文共用评论线程，并通过 `MutationObserver` 监听 `<html class="dark">` 实时同步评论区深浅皮肤。
    - [extend-head.html](layouts/_partials/extend-head.html)：文章详情页自动注入上下篇 `<link rel="prefetch">`，配合 Congo Quicklink 实现近瞬时翻页。
    - [extend-footer.html](layouts/_partials/extend-footer.html)：编译期统计全站文章数/总字数与文学里程碑文案；内置原生零依赖点击图片灯箱；内置宽屏 Mermaid 流程图移动端横向滚动与桌面端竖向限宽自适应增强。
@@ -279,6 +288,7 @@ myblog/
 | [alert.html](layouts/_shortcodes/alert.html) | `{{< alert "lightbulb" >}}内容{{< /alert >}}` | Congo 图标 | 语义四色提示框（`lightbulb` 技巧绿、`triangle-exclamation` 注意橙、`circle-info` 说明蓝、`circle-xmark` 警告红） |
 | [bilibili.html](layouts/_shortcodes/bilibili.html) | `{{< bilibili "BV号" "分P(可选)" >}}` | 无 | 16:9 响应式懒加载 B 站视频播放器 |
 | [friends.html](layouts/_shortcodes/friends.html) | `{{< friends >}}` | `data/friends.yaml` | 渲染响应式双列/单列友链卡片网格 |
+| [gallery.html](layouts/_shortcodes/gallery.html) | `{{< gallery cols="2" >}}...{{< /gallery >}}` 或 `{{< gallery match="images/*" >}}` | Leaf Bundle 页面资源 | 零 JS 响应式多图相册网格（WebP 自动裁剪 + 灯箱放大） |
 | [heatmap.html](layouts/_shortcodes/heatmap.html) | `{{< heatmap >}}` | `site.RegularPages` | 零依赖纯 CSS Grid 近 52 周写作热力图（移动端自动定位至最新月份） |
 | [link.html](layouts/_shortcodes/link.html) | `{{< link "/posts/slug" >}}` | `site.GetPage` | 站内文章带 WebP 缩略图与标签摘要的推荐卡片 |
 | [mermaid.html](layouts/_shortcodes/mermaid.html) | `{{< mermaid >}}...{{< /mermaid >}}` | Congo Mermaid | 为 Mermaid 图表提供圆角卡片框与移动端滚动适配 |
@@ -443,4 +453,5 @@ hugo mod tidy
 | 版本 | 日期 | 修订摘要 | 对应基线 |
 | --- | --- | --- | --- |
 | `v1.0.0` | `2026-12-13` | 完成全仓目录盘点，初版发布《项目结构说明书》（涵盖架构图、目录树、配置契约、CMS 映射、CI/CD、ADR 与维护治理规范） | `main @ 2fcd012` |
-| `v1.0.1` | `2026-12-13` | 新增根目录 [README.md](README.md) 仓库门面并同步目录树与治理清单 | `main` |
+| `v1.0.1` | `2026-12-13` | 新增根目录 [README.md](README.md) 仓库门面并同步目录树与治理清单 | `main @ a0de9f2` |
+| `v1.1.0` | `2026-12-13` | 落地 `immmmm` P0+P1 现代改良能力：多图相册短代码（`gallery.html`）、外链渲染钩子（`render-link.html`）、GitHub 一键勘误、超 180 天文章时效提醒与全文 RSS（`rss.xml`） | `main` |

@@ -176,12 +176,22 @@ collections:
         widget: "boolean"
         default: true
         required: false
+      - label: "隐藏过时提醒（常青文可选）"
+        name: "hideOutdatedNotice"
+        widget: "boolean"
+        default: false
+        required: false
+      - label: "从 RSS 订阅中排除"
+        name: "disable_feed"
+        widget: "boolean"
+        default: false
+        required: false
       # 正文
       - label: "正文内容"
         name: "body"
         widget: "markdown"
         required: true
-        hint: "支持 Markdown、{{< lead >}}、{{< alert \"lightbulb\" >}}、{{< mermaid >}}、{{< link \"/posts/...\" >}}、{{< bilibili \"BV...\" >}}"
+        hint: "支持 Markdown、{{< lead >}}、{{< alert \"lightbulb\" >}}、{{< gallery cols=\"2\" >}}、{{< mermaid >}}、{{< link \"/posts/...\" >}}、{{< bilibili \"BV...\" >}}"
 
   - divider: true
 

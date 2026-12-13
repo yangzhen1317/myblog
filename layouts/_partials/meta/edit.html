@@ -1,0 +1,25 @@
+{{/* GitHub 勘误/编辑链接（标准化 Windows 路径分隔符，确保跨平台链接一致） */}}
+{{- $url := .Params.editURL | default (.Site.Params.article.editURL | default "#") -}}
+{{- $slash := "" -}}
+{{- if .Params.editAppendPath | default (.Site.Params.article.editAppendPath | default false) -}}
+  {{- if ne (substr $url -1 1) "/" -}}
+    {{- $slash = "/" -}}
+  {{- end -}}
+  {{- with .File -}}
+    {{- $normPath := replace .Path "\\" "/" -}}
+    {{- $url = printf "%s%s%s" $url $slash $normPath -}}
+  {{- end -}}
+{{- end -}}
+{{- if and .File (ne $url "#") -}}
+<span class="mb-[2px]">
+  <a
+    href="{{ $url }}"
+    class="text-lg hover:text-primary-500"
+    rel="noopener noreferrer"
+    target="_blank"
+    title="{{ i18n "article.edit_title" }}"
+    aria-label="{{ i18n "article.edit_title" }}"
+    >{{ partial "icon.html" "edit" }}</a
+  >
+</span>
+{{- end -}}

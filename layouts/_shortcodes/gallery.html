@@ -1,0 +1,31 @@
+{{/* Leaf Bundle 响应式多图相册短代码（零 JS，自动走 Hugo WebP + 原生图片灯箱）
+   用法 1（成对模式，支持自定义图注，兼容 Sveltia CMS）：
+     {{< gallery cols="2" >}}
+     ![浅色首页](images/01.png "首页浅色模式")
+     ![深色首页](images/02.png "首页深色模式")
+     {{< /gallery >}}
+   用法 2（目录通配模式，自动扫描当前 Leaf Bundle 图片资源）：
+     {{< gallery match="images/*" cols="3" >}}
+*/}}
+{{- $cols := .Get "cols" | default "2" -}}
+{{- $match := .Get "match" -}}
+{{- $inner := strings.TrimSpace .Inner -}}
+
+<div class="blog-gallery" data-cols="{{ $cols }}" style="--gallery-cols: {{ $cols }};">
+  {{- if $inner -}}
+    {{- .Page.RenderString $inner -}}
+  {{- else if $match -}}
+    {{- $imgs := sort (.Page.Resources.Match $match) "Name" "asc" -}}
+    {{- $lazy := .Page.Site.Params.enableImageLazyLoading | default true -}}
+    {{- $webp := .Page.Site.Params.enableImageWebp | default true -}}
+    {{- range $imgs -}}
+      {{- if eq .ResourceType "image" -}}
+        {{- $base := path.BaseName .Name | replaceRE "^[0-9]+[-_ ]*" "" | replaceRE "[-_]+" " " -}}
+        <figure>
+          {{ partial "picture.html" (dict "img" . "alt" $base "class" "mx-auto my-0 rounded-md" "lazy" $lazy "webp" $webp) }}
+          {{- with $base }}<figcaption class="text-center">{{ . }}</figcaption>{{ end -}}
+        </figure>
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+</div>
