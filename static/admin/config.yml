@@ -1,59 +1,85 @@
-# ===========================================
-# Sveltia CMS 配置文件 - Hugo博客优化版本
-# ===========================================
+# ============================================================================
+# Sveltia CMS 5.x 配置文件 - 小明的博客 (Hugo + Congo v2)
+# 与项目目录 content/ 与 data/ 100% 同步
+# ============================================================================
 
-# 后端配置 (Backend)
-# 配置Git仓库连接和认证方式（请替换为你的 GitHub 用户名和仓库名）
+# 后端配置 (GitHub + Cloudflare Workers OAuth 网关)
 backend:
   name: github
-  repo: yangzhen1317/myblog             # GitHub仓库地址
-  branch: main                          # 主分支
-  base_url: https://cms-auth.biog.ccwu.cc # Cloudflare Workers GitHub 认证地址
-  skip_ci: false                        # 每次保存自动触发 GitHub Actions 构建部署（替代旧版 automatic_deployments: true）
+  repo: yangzhen1317/myblog
+  branch: main
+  base_url: https://cms-auth.biog.ccwu.cc
+  skip_ci: false
   commit_messages:
-    create: '新增博客文章: {{slug}}'
-    update: '更新博客文章: {{slug}}'
-    delete: '删除博客文章: {{slug}}'
-    uploadMedia: '上传媒体文件: {{path}}'
-    deleteMedia: '删除媒体文件: {{path}}'
+    create: 'cms: 新增 {{collection}} - {{slug}}'
+    update: 'cms: 更新 {{collection}} - {{slug}}'
+    delete: 'cms: 删除 {{collection}} - {{slug}}'
+    uploadMedia: 'cms: 上传媒体文件 {{path}}'
+    deleteMedia: 'cms: 删除媒体文件 {{path}}'
 
-# 媒体文件配置 (Media)
-# 优化图片管理，兼容Hugo静态文件结构
-media_folder: "static/images/uploads"  # 上传文件存储路径（项目根目录相对路径）
-public_folder: "/images/uploads"       # 网站发布后的公共访问路径
+# 输出规范：自动省略留空的可选字段，保持 Front Matter 与 YAML 数据整洁
+output:
+  omit_empty_optional_fields: true
 
-# 全局配置（部署后替换为你的实际域名）
-site_url: 'https://blog.biog.ccwu.cc/'      # 网站地址，用于预览功能
-display_url: 'https://blog.biog.ccwu.cc/'   # 显示的网站地址
-#logo_url: ''  # 自定义CMS后台logo的远程URL
+# 全局媒体文件配置（用于独立页面及 data/*.yaml 中的图片上传）
+media_folder: "static/images/uploads"
+public_folder: "/images/uploads"
 
-# 发布模式
-# 使用简单模式，直接提交到主分支
+# 站点预览与显示地址
+site_url: 'https://blog.biog.ccwu.cc/'
+display_url: 'https://blog.biog.ccwu.cc/'
+
+# 发布模式（直接提交至 main 分支触发 GitHub Actions 自动部署）
 publish_mode: simple
 
-# 内容集合配置 (Collections)
-# 定义不同类型的内容管理规则
+# ============================================================================
+# 内容与数据集合配置 (Collections)
+# ============================================================================
 collections:
-  # ===========================================
-  # 主博客文章集合
-  # ===========================================
+  # --------------------------------------------------------------------------
+  # 1. 博客文章集合（统一采用 Hugo Leaf Bundle: content/posts/<slug>/index.md）
+  # --------------------------------------------------------------------------
   - name: "posts"
     label: "📝 博客文章"
     label_singular: "博客文章"
+    description: "管理 content/posts/ 下的全部文章（Leaf Bundle 模式，配图自动随文章目录存放并享受 Hugo WebP 优化）"
     folder: "content/posts"
+    path: "{{slug}}/index"
+    extension: "md"
+    format: "yaml-frontmatter"
+    media_folder: ""
+    public_folder: ""
     create: true
     delete: true
-    #extension: "md"
-    format: "frontmatter"
     slug: "{{slug}}"
-    #identifier_field: "title"
-    #preview_path: "posts/{{slug}}"
-    summary: "{{title}} - {{date}}"
+    preview_path: "posts/{{slug}}/"
+    summary: "{{title}} · {{date | date('YYYY-MM-DD')}}"
+    # 管理文章归档列表页 content/posts/_index.md（含热力图短代码）
+    index_file:
+      name: "_index"
+      extension: "md"
+      format: "yaml-frontmatter"
+      label: "📅 文章归档页（含热力图）"
+      summary: "{{title}} — 文章归档页头部文案与热力图"
+      fields:
+        - label: "页面标题"
+          name: "title"
+          widget: "string"
+          required: true
+        - label: "页面描述"
+          name: "description"
+          widget: "text"
+          required: false
+        - label: "头部内容"
+          name: "body"
+          widget: "markdown"
+          required: false
+          hint: "保留 {{< heatmap >}} 短代码即可展示写作热力图"
     sortable_fields:
-      fields: [ title, date ]
+      fields: [ date, title ]
       default:
         field: date
-        direction: descending # default: ascending
+        direction: descending
     view_filters:
       - label: "草稿"
         field: draft
@@ -61,9 +87,6 @@ collections:
       - label: "已发布"
         field: draft
         pattern: false
-      - label: "全部"
-        field: draft
-        pattern: ""
     view_groups:
       - label: "年份"
         field: date
@@ -72,32 +95,32 @@ collections:
         field: date
         pattern: '\d{4}-\d{2}'
     fields:
-      # 基础字段
+      # 基础信息
       - label: "标题"
         name: "title"
         widget: "string"
         required: true
-        hint: "文章标题，建议简洁明了"
-        pattern: ['.{2,100}', "标题长度应在2-100字符之间"]
-      - label: "slug"
+        hint: "文章标题，建议简洁明了（2-100 字符）"
+        pattern: ['.{2,100}', "标题长度应在 2-100 字符之间"]
+      - label: "URL 别名 (slug)"
         name: "slug"
         widget: "string"
         required: false
-        hint: "用于生成URL的别名，留空则自动生成"
+        hint: "英文小写+连字符（如 hugo-blog-guide），决定文章目录与访问路径"
         pattern: ['^[a-z0-9]+(?:-[a-z0-9]+)*$', "只能包含小写字母、数字和连字符"]
-      # 描述摘要
-      - label: "文章描述"
+      # SEO 与摘要
+      - label: "文章描述 (SEO)"
         name: "description"
         widget: "text"
         required: false
-        hint: "用于SEO的页面描述，建议120-160字符"
-        pattern: ['.{0,200}', "描述不能超过200字符"]
+        hint: "用于搜索引擎与文章卡片简介，建议 120-200 字符"
+        pattern: ['.{0,220}', "描述不能超过 220 字符"]
       - label: "文章摘要"
         name: "summary"
         widget: "text"
         required: false
-        hint: "显示在文章列表的预览摘要"
-      # 时间字段
+        hint: "文章列表或站内 {{< link >}} 卡片展示的摘要文案"
+      # 时间与发布状态
       - label: "发布日期"
         name: "date"
         widget: "datetime"
@@ -105,7 +128,7 @@ collections:
         date_format: "YYYY-MM-DD"
         time_format: "HH:mm:ss"
         format: "YYYY-MM-DDTHH:mm:ssZZ"
-        required: false
+        required: true
       - label: "最后修改时间"
         name: "lastmod"
         widget: "datetime"
@@ -114,59 +137,309 @@ collections:
         time_format: "HH:mm:ss"
         format: "YYYY-MM-DDTHH:mm:ssZZ"
         required: false
-        hint: "留空则自动使用文件修改时间"
-      # 状态字段
+        hint: "留空则由 Hugo 自动使用 Git/文件修改时间"
       - label: "草稿状态"
         name: "draft"
         widget: "boolean"
         default: false
-        hint: "勾选后文章为草稿状态，不会在网站显示"
-      # 分类标签
+        hint: "开启后仅本地预览可见，不会发布到线上站点"
+      # 分类与标签
       - label: "分类"
         name: "categories"
         widget: "list"
         allow_add: true
         required: false
-        hint: "文章分类，可以添加多个"
-        default: []
+        hint: "文章所属分类（如 博客搭建、技术笔记）"
       - label: "标签"
         name: "tags"
         widget: "list"
         allow_add: true
         required: false
-        hint: "文章标签，用于细分主题"
-        default: []
-      # 正文内容
+        hint: "文章细分标签（如 Hugo、Congo、Cloudflare）"
+      # 封面图与展示开关（Congo v2 原生支持）
+      - label: "封面图（可选）"
+        name: "feature"
+        widget: "image"
+        required: false
+        hint: "上传到当前文章目录作为封面图（若目录内已有 featured.png 会自动识别）"
+      - label: "封面图说明（可选）"
+        name: "coverCaption"
+        widget: "string"
+        required: false
+      - label: "显示右侧目录"
+        name: "showTableOfContents"
+        widget: "boolean"
+        default: true
+        required: false
+      - label: "开启评论区"
+        name: "showComments"
+        widget: "boolean"
+        default: true
+        required: false
+      # 正文
       - label: "正文内容"
         name: "body"
         widget: "markdown"
         required: true
-        hint: "文章主要内容，支持Markdown语法"
+        hint: "支持 Markdown、{{< lead >}}、{{< alert \"lightbulb\" >}}、{{< mermaid >}}、{{< link \"/posts/...\" >}}、{{< bilibili \"BV...\" >}}"
 
   - divider: true
 
-  # ===========================================
-  # 静态页面集合 (File Collection)
-  # ===========================================
+  # --------------------------------------------------------------------------
+  # 2. 独立页面集合 (content/_index.md, about.md, friends.md, random.md)
+  #    完整保留所有页面 Front Matter 字段，避免保存时丢失展示开关
+  # --------------------------------------------------------------------------
   - name: "pages"
-    label: "📄 页面管理"
+    label: "📄 独立页面"
+    description: "管理首页介绍、关于、友链与随便逛逛等独立页面（已保留 Congo 展示参数）"
     files:
-      # 关于页面
-      - label: "关于页面"
+      - label: "🏠 首页介绍"
+        name: "home"
+        file: "content/_index.md"
+        format: "yaml-frontmatter"
+        fields:
+          - label: "标题"
+            name: "title"
+            widget: "string"
+            required: true
+          - label: "页面描述"
+            name: "description"
+            widget: "text"
+            required: false
+          - label: "首页欢迎文案"
+            name: "body"
+            widget: "markdown"
+            required: false
+            hint: "显示在首页个人头像与社交链接下方"
+
+      - label: "👤 关于页面"
         name: "about"
         file: "content/about.md"
+        format: "yaml-frontmatter"
         fields:
+          - label: "页面标题"
+            name: "title"
+            widget: "string"
+            required: true
+          - label: "页面描述"
+            name: "description"
+            widget: "text"
+            required: false
+          - label: "更新日期"
+            name: "date"
+            widget: "datetime"
+            date_format: "YYYY-MM-DD"
+            time_format: "HH:mm:ss"
+            format: "YYYY-MM-DDTHH:mm:ssZZ"
+            required: false
+          - label: "草稿状态"
+            name: "draft"
+            widget: "boolean"
+            default: false
+          - label: "显示日期"
+            name: "showDate"
+            widget: "boolean"
+            default: false
+          - label: "显示阅读时长"
+            name: "showReadingTime"
+            widget: "boolean"
+            default: false
+          - label: "显示字数"
+            name: "showWordCount"
+            widget: "boolean"
+            default: false
+          - label: "显示上下篇分页"
+            name: "showPagination"
+            widget: "boolean"
+            default: false
+          - label: "显示文章目录"
+            name: "showTableOfContents"
+            widget: "boolean"
+            default: false
           - label: "页面内容"
             name: "body"
             widget: "markdown"
             required: true
-      # 友链页面
-      - label: "友链页面"
+            hint: "保留 {{< tools >}} 短代码即可渲染 data/tools.yaml 中的工具卡片"
+
+      - label: "🔗 友链页面"
         name: "friends"
         file: "content/friends.md"
+        format: "yaml-frontmatter"
         fields:
+          - label: "页面标题"
+            name: "title"
+            widget: "string"
+            required: true
+          - label: "页面描述"
+            name: "description"
+            widget: "text"
+            required: false
+          - label: "更新日期"
+            name: "date"
+            widget: "datetime"
+            date_format: "YYYY-MM-DD"
+            time_format: "HH:mm:ss"
+            format: "YYYY-MM-DDTHH:mm:ssZZ"
+            required: false
+          - label: "草稿状态"
+            name: "draft"
+            widget: "boolean"
+            default: false
+          - label: "显示日期"
+            name: "showDate"
+            widget: "boolean"
+            default: false
+          - label: "显示阅读时长"
+            name: "showReadingTime"
+            widget: "boolean"
+            default: false
+          - label: "显示字数"
+            name: "showWordCount"
+            widget: "boolean"
+            default: false
+          - label: "显示上下篇分页"
+            name: "showPagination"
+            widget: "boolean"
+            default: false
+          - label: "显示文章目录"
+            name: "showTableOfContents"
+            widget: "boolean"
+            default: false
           - label: "页面内容"
             name: "body"
             widget: "markdown"
             required: true
-            hint: "友链页面内容，可以使用友链短代码"
+            hint: "保留 {{< friends >}} 短代码即可渲染 data/friends.yaml 中的友链卡片"
+
+      - label: "🎲 随便逛逛"
+        name: "random"
+        file: "content/random.md"
+        format: "yaml-frontmatter"
+        fields:
+          - label: "页面标题"
+            name: "title"
+            widget: "string"
+            required: true
+          - label: "页面描述"
+            name: "description"
+            widget: "text"
+            required: false
+          - label: "更新日期"
+            name: "date"
+            widget: "datetime"
+            date_format: "YYYY-MM-DD"
+            time_format: "HH:mm:ss"
+            format: "YYYY-MM-DDTHH:mm:ssZZ"
+            required: false
+          - label: "草稿状态"
+            name: "draft"
+            widget: "boolean"
+            default: false
+          - label: "显示日期"
+            name: "showDate"
+            widget: "boolean"
+            default: false
+          - label: "显示阅读时长"
+            name: "showReadingTime"
+            widget: "boolean"
+            default: false
+          - label: "显示字数"
+            name: "showWordCount"
+            widget: "boolean"
+            default: false
+          - label: "显示上下篇分页"
+            name: "showPagination"
+            widget: "boolean"
+            default: false
+          - label: "开启评论区"
+            name: "showComments"
+            widget: "boolean"
+            default: false
+          - label: "页面内容"
+            name: "body"
+            widget: "markdown"
+            required: true
+            hint: "保留 {{< random >}} 短代码即可实现自动随机跳转文章"
+
+  - divider: true
+
+  # --------------------------------------------------------------------------
+  # 3. 站点结构化数据集合 (data/friends.yaml, data/tools.yaml)
+  #    使用 Sveltia CMS 原生 root: true 列表，直接读写顶层 YAML 数组
+  # --------------------------------------------------------------------------
+  - name: "data"
+    label: "🗂️ 站点数据"
+    description: "可视化增删改友链卡片与工具栈清单（直接同步 data/*.yaml，无需手写 YAML）"
+    files:
+      - label: "🤝 友情链接数据 (data/friends.yaml)"
+        name: "friends_data"
+        file: "data/friends.yaml"
+        format: "yaml"
+        fields:
+          - label: "友链列表"
+            name: "items"
+            label_singular: "友链"
+            widget: "list"
+            root: true
+            summary: "{{fields.name}}（{{fields.tag}}） - {{fields.url}}"
+            fields:
+              - label: "站点名称"
+                name: "name"
+                widget: "string"
+                required: true
+              - label: "站点链接"
+                name: "url"
+                widget: "string"
+                required: true
+                pattern: ['^https?://.+', "请输入以 http:// 或 https:// 开头的完整网址"]
+              - label: "一句话简介"
+                name: "desc"
+                widget: "string"
+                required: false
+              - label: "分类标签"
+                name: "tag"
+                widget: "string"
+                required: false
+                hint: "如：博客、官方、主题、技术"
+              - label: "头像图片（可选）"
+                name: "avatar"
+                widget: "image"
+                required: false
+                hint: "留空则自动以站点名称首字生成圆形徽章"
+
+      - label: "🛠️ 工具与技术栈数据 (data/tools.yaml)"
+        name: "tools_data"
+        file: "data/tools.yaml"
+        format: "yaml"
+        fields:
+          - label: "工具列表"
+            name: "items"
+            label_singular: "工具"
+            widget: "list"
+            root: true
+            summary: "{{fields.name}}（{{fields.tag}}）"
+            fields:
+              - label: "工具名称"
+                name: "name"
+                widget: "string"
+                required: true
+              - label: "官网链接"
+                name: "url"
+                widget: "string"
+                required: true
+                pattern: ['^https?://.+', "请输入以 http:// 或 https:// 开头的完整网址"]
+              - label: "一句话简介"
+                name: "desc"
+                widget: "string"
+                required: false
+              - label: "分类标签"
+                name: "tag"
+                widget: "string"
+                required: false
+                hint: "如：建站、CMS、云服务、评论、写作、开发"
+              - label: "图标图片（可选）"
+                name: "image"
+                widget: "image"
+                required: false
+                hint: "留空则自动以工具名称首字生成圆角徽章"
