@@ -3,7 +3,7 @@
 # https://jpanther.github.io/congo/docs/getting-started/
 
 #设置域名
-baseURL = "https://yangzhen1317.github.io/myblog/"
+baseURL = "https://blog.biog.ccwu.cc/"
 
 locale = "zh-Hans"
 defaultContentLanguage = "zh-Hans"

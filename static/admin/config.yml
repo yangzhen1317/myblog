@@ -23,8 +23,8 @@ media_folder: "static/images/uploads"  # 上传文件存储路径（项目根目
 public_folder: "/images/uploads"       # 网站发布后的公共访问路径
 
 # 全局配置（部署后替换为你的实际域名）
-site_url: 'https://yangzhen1317.github.io/myblog/'      # 网站地址，用于预览功能
-display_url: 'https://yangzhen1317.github.io/myblog/'   # 显示的网站地址
+site_url: 'https://blog.biog.ccwu.cc/'      # 网站地址，用于预览功能
+display_url: 'https://blog.biog.ccwu.cc/'   # 显示的网站地址
 #logo_url: ''  # 自定义CMS后台logo的远程URL
 
 # 发布模式
