@@ -9,7 +9,7 @@ backend:
   repo: yangzhen1317/myblog             # GitHub仓库地址
   branch: main                          # 主分支
   base_url: https://cms-auth.biog.ccwu.cc # Cloudflare Workers GitHub 认证地址
-  automatic_deployments: true   # 自动部署，参阅 https://github.com/sveltia/sveltia-cms/blob/main/README.md#disabling-automatic-deployments
+  skip_ci: false                        # 每次保存自动触发 GitHub Actions 构建部署（替代旧版 automatic_deployments: true）
   commit_messages:
     create: '新增博客文章: {{slug}}'
     update: '更新博客文章: {{slug}}'
