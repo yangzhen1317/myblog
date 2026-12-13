@@ -1,0 +1,18 @@
+locale = "zh-Hans"
+label = "简体中文"
+direction = "ltr"
+weight = 1
+contentDir = "content"
+
+title = "小明的博客"
+
+[params.author]
+name = "追梦小明"
+image = "img/author.webp"
+headline = "知行合一，日拱一卒"
+bio = "知行合一，日拱一卒"
+links = [
+    { email = "mailto:huan@huan666.de" },
+    { github = "https://github.com/yangzhen1317" },
+    { linuxdo = "https://linux.do/u/huan/summary" }
+]

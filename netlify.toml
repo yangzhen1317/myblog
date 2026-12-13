@@ -1,0 +1,11 @@
+[build]
+publish = "public"
+command = "hugo --gc --minify -b $URL"
+
+[build.environment]
+  HUGO_VERSION = "0.172.2"
+  HUGO_ENV = "production"
+  TZ = "Asia/Shanghai"
+
+[context.production.environment]
+  HUGO_ENV = "production"
