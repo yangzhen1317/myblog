@@ -6,8 +6,9 @@
 # 配置Git仓库连接和认证方式（请替换为你的 GitHub 用户名和仓库名）
 backend:
   name: github
-  repo: yangzhen1317/myblog     # GitHub仓库地址
-  branch: main                  # 主分支
+  repo: yangzhen1317/myblog             # GitHub仓库地址
+  branch: main                          # 主分支
+  base_url: https://cms-auth.biog.ccwu.cc # Cloudflare Workers GitHub 认证地址
   automatic_deployments: true   # 自动部署，参阅 https://github.com/sveltia/sveltia-cms/blob/main/README.md#disabling-automatic-deployments
   commit_messages:
     create: '新增博客文章: {{slug}}'
