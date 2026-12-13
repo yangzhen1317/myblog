@@ -29,13 +29,14 @@
 </div>
 <script>
 (function () {
+  /* --- Image Lightbox --- */
   var overlay = document.getElementById('blog-lightbox');
   var lbImg = document.getElementById('blog-lightbox-img');
   var lbCap = document.getElementById('blog-lightbox-caption');
   var lbClose = document.getElementById('blog-lightbox-close');
-  if (!overlay || !lbImg) return;
 
   function openLightbox(img) {
+    if (!overlay || !lbImg) return;
     lbImg.src = img.currentSrc || img.src;
     lbImg.alt = img.alt || '';
     var fig = img.closest('figure');
@@ -47,24 +48,68 @@
   }
 
   function closeLightbox() {
+    if (!overlay) return;
     overlay.classList.remove('is-open');
     document.body.style.overflow = '';
   }
 
-  document.addEventListener('click', function (e) {
-    var img = e.target.closest('article .prose img:not(.no-lightbox)');
-    if (img && !img.closest('a')) {
-      e.preventDefault();
-      openLightbox(img);
+  if (overlay && lbImg) {
+    document.addEventListener('click', function (e) {
+      var img = e.target.closest('article .prose img:not(.no-lightbox)');
+      if (img && !img.closest('a')) {
+        e.preventDefault();
+        openLightbox(img);
+      }
+    });
+
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay || e.target === lbClose || e.target === lbImg) closeLightbox();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && overlay.classList.contains('is-open')) closeLightbox();
+    });
+  }
+
+  /* --- Responsive Mermaid Diagram Enhancer (Desktop Natural Cap + Mobile Readability) --- */
+  var mermaidWraps = Array.from(document.querySelectorAll('.blog-mermaid-wrap'));
+  if (mermaidWraps.length) {
+    function adjustMermaidSvg(wrap) {
+      var svg = wrap.querySelector('.mermaid svg');
+      if (!svg) return;
+      var vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+      var vbWidth = vb.length === 4 && vb[2] > 0 ? vb[2] : 0;
+      var vbHeight = vb.length === 4 && vb[3] > 0 ? vb[3] : 0;
+      var boxWidth = Math.max(0, wrap.clientWidth - 28);
+      if (!vbWidth || !boxWidth) return;
+
+      if (window.innerWidth < 768 && vbWidth > boxWidth * 1.45) {
+        var targetMin = Math.min(Math.round(vbWidth * 0.72), 680);
+        svg.style.width = '';
+        svg.style.minWidth = Math.max(targetMin, boxWidth + 120) + 'px';
+        svg.style.maxWidth = 'none';
+        wrap.dataset.scrollable = 'true';
+      } else {
+        svg.style.minWidth = '';
+        delete wrap.dataset.scrollable;
+        var isTallVertical = vbHeight > vbWidth * 1.35;
+        var capWidth = isTallVertical ? Math.min(vbWidth, 560, boxWidth) : Math.min(vbWidth, boxWidth);
+        svg.style.width = '100%';
+        svg.style.maxWidth = Math.round(capWidth) + 'px';
+      }
     }
-  });
 
-  overlay.addEventListener('click', function (e) {
-    if (e.target === overlay || e.target === lbClose || e.target === lbImg) closeLightbox();
-  });
+    function adjustAllMermaid() {
+      mermaidWraps.forEach(adjustMermaidSvg);
+    }
 
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && overlay.classList.contains('is-open')) closeLightbox();
-  });
+    var obs = new MutationObserver(adjustAllMermaid);
+    mermaidWraps.forEach(function (w) {
+      obs.observe(w, { childList: true, subtree: true });
+    });
+    window.addEventListener('resize', adjustAllMermaid, { passive: true });
+    window.addEventListener('load', adjustAllMermaid, { once: true });
+    adjustAllMermaid();
+  }
 })();
 </script>

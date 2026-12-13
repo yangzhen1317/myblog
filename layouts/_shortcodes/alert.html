@@ -1,0 +1,22 @@
+{{/* Semantic color-coded Alert callout (100% compatible with Congo {{< alert "icon" >}}) */}}
+{{- $icon := .Get 0 | default "triangle-exclamation" -}}
+{{- $variant := "info" -}}
+{{- $label := "提示" -}}
+{{- if or (eq $icon "lightbulb") (eq $icon "tip") (eq $icon "check") (eq $icon "circle-check") -}}
+  {{- $variant = "tip" -}}
+  {{- $label = "技巧" -}}
+{{- else if or (eq $icon "triangle-exclamation") (eq $icon "warning") (eq $icon "fire") (eq $icon "bolt") -}}
+  {{- $variant = "warning" -}}
+  {{- $label = "注意" -}}
+{{- else if or (eq $icon "circle-xmark") (eq $icon "danger") (eq $icon "ban") -}}
+  {{- $variant = "danger" -}}
+  {{- $label = "警告" -}}
+{{- end -}}
+<div class="blog-alert blog-alert--{{ $variant }}" role="note" aria-label="{{ $label }}">
+  <span class="blog-alert-icon" aria-hidden="true">
+    {{ partial "icon.html" $icon }}
+  </span>
+  <div class="blog-alert-body">
+    {{- .Inner | markdownify -}}
+  </div>
+</div>

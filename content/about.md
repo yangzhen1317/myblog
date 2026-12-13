@@ -7,6 +7,7 @@ showDate: false
 showReadingTime: false
 showWordCount: false
 showPagination: false
+showTableOfContents: false
 ---
 
 ## 关于我
