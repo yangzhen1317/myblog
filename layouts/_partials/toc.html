@@ -1,0 +1,62 @@
+{{/* 抽屉式多级可折叠文章目录（借鉴 blog.huan666.de，增加 Scroll-Spy 与阅读进度） */}}
+{{- $isZh := strings.HasPrefix (lower .Language.Lang) "zh" -}}
+{{- $tToc := cond $isZh "目录" "TOC" -}}
+{{- $tOpen := cond $isZh "打开目录" "Open table of contents" -}}
+{{- $tClose := cond $isZh "关闭目录" "Close table of contents" -}}
+{{- $tExpand := cond $isZh "展开全部" "Expand all" -}}
+{{- $tCollapse := cond $isZh "折叠全部" "Collapse all" -}}
+
+{{- $jsToc := resources.Get "js/toc-drawer.js" | resources.Minify | resources.Fingerprint (.Site.Params.fingerprintAlgorithm | default "sha256") -}}
+
+<div class="blog-toc-anchor" aria-hidden="true"></div>
+
+<div class="blog-toc-portal print:hidden" id="blog-toc-portal" data-open-label="{{ $tOpen }}" data-close-label="{{ $tClose }}" data-toc-label="{{ $tToc }}">
+  <button type="button" class="blog-toc-trigger" id="blog-toc-trigger" aria-label="{{ $tOpen }}" title="{{ $tOpen }}" aria-expanded="false" aria-controls="blog-toc-drawer">
+    <svg class="blog-toc-trigger-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="4" y1="6" x2="20" y2="6"></line>
+      <line x1="4" y1="12" x2="15" y2="12"></line>
+      <line x1="4" y1="18" x2="18" y2="18"></line>
+    </svg>
+    <span class="blog-toc-trigger-text">{{ $tToc }}</span>
+  </button>
+
+  <div class="blog-toc-overlay" id="blog-toc-overlay" aria-hidden="true"></div>
+
+  <aside class="blog-toc-drawer" id="blog-toc-drawer" role="dialog" aria-labelledby="blog-toc-title" aria-hidden="true">
+    <div class="blog-toc-header">
+      <div class="blog-toc-title-wrap">
+        <h3 id="blog-toc-title" class="blog-toc-title">{{ $tToc }}</h3>
+        <span class="blog-toc-progress-text" id="blog-toc-progress-text">0%</span>
+      </div>
+      <div class="blog-toc-controls">
+        <button type="button" class="blog-toc-ctrl-btn" id="blog-toc-expand" aria-label="{{ $tExpand }}" title="{{ $tExpand }}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <line x1="12" y1="8" x2="12" y2="16"></line>
+            <line x1="8" y1="12" x2="16" y2="12"></line>
+          </svg>
+        </button>
+        <button type="button" class="blog-toc-ctrl-btn" id="blog-toc-collapse" aria-label="{{ $tCollapse }}" title="{{ $tCollapse }}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <line x1="8" y1="12" x2="16" y2="12"></line>
+          </svg>
+        </button>
+        <button type="button" class="blog-toc-ctrl-btn" id="blog-toc-close" aria-label="{{ $tClose }}" title="{{ $tClose }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="blog-toc-progress-track" aria-hidden="true">
+      <div class="blog-toc-progress-bar" id="blog-toc-progress-bar"></div>
+    </div>
+    <div class="blog-toc-body" id="blog-toc-body">
+      {{ .TableOfContents | emojify }}
+    </div>
+  </aside>
+</div>
+
+<script defer src="{{ $jsToc.RelPermalink }}" integrity="{{ $jsToc.Data.Integrity }}"></script>
