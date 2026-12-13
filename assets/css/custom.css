@@ -330,11 +330,16 @@ article .prose img:not(.no-lightbox) {
   display: grid;
   grid-template-columns: repeat(53, 10px);
   gap: 2.5px;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
   font-size: 0.68rem;
-  line-height: 1;
+  line-height: 1.1;
   color: rgb(var(--color-neutral-400));
   min-width: max-content;
+}
+
+.blog-heatmap-months span {
+  white-space: nowrap;
+  overflow: visible;
 }
 
 .blog-heatmap-grid {

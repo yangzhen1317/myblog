@@ -480,7 +480,7 @@ python tools/add_frontmatter.py content/posts/
 ### 1. CI/CD 自动构建流水线流程图
 
 {{< mermaid >}}
-flowchart LR
+flowchart TD
     P["本地或 CMS 推送到 main 分支"] --> CO["1. Checkout 拉取完整历史"]
     CO --> GO["2. Setup Go (按 go.mod 版本)"]
     GO --> HU["3. 安装 Hugo Extended 0.172.2"]

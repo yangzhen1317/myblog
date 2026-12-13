@@ -93,5 +93,7 @@
   }
   gridEl.appendChild(frag);
   monthsEl.innerHTML = monthLabels.map(function (m) { return '<span>' + m + '</span>'; }).join('');
+  var scrollBox = gridEl.parentElement;
+  if (scrollBox) scrollBox.scrollLeft = scrollBox.scrollWidth;
 })();
 </script>
