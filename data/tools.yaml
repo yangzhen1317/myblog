@@ -1,0 +1,25 @@
+# 常用工具与建站栈数据文件（可在任意页面通过 {{< tools >}} 展示）
+- name: Hugo Extended
+  url: https://gohugo.io/
+  desc: Go 语言驱动的极速静态站点生成器，原生支持 WebP/AVIF 图像处理
+  tag: 建站
+- name: Sveltia CMS
+  url: https://github.com/sveltia/sveltia-cms
+  desc: 现代化 Git 无头后台，浏览器在线写作并自动提交发布
+  tag: CMS
+- name: Cloudflare Workers
+  url: https://workers.cloudflare.com/
+  desc: 全球边缘计算平台，零成本托管本站 GitHub OAuth 登录认证网关
+  tag: 云服务
+- name: Giscus
+  url: https://giscus.app/zh-CN
+  desc: 基于 GitHub Discussions 的轻量开源评论系统，免数据库自带提醒
+  tag: 评论
+- name: Obsidian
+  url: https://obsidian.md/
+  desc: 本地优先的 Markdown 知识库与博客长文写作利器
+  tag: 写作
+- name: VS Code
+  url: https://code.visualstudio.com/
+  desc: 站点配置、模板微调与 Git 版本管理主力编辑器
+  tag: 开发

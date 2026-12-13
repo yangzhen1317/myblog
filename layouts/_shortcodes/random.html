@@ -1,0 +1,41 @@
+{{/* 纯前端一键随机文章跳转（零额外请求，直接基于编译期文章列表） */}}
+{{- $posts := where site.RegularPages "Section" "posts" -}}
+{{- $urls := slice -}}
+{{- range $posts -}}
+  {{- $urls = $urls | append (dict "title" .Title "url" .RelPermalink) -}}
+{{- end -}}
+
+<div class="blog-random-box">
+  <p id="blog-random-status">正在为你随机挑选一篇文章并即将跳转…</p>
+  <button type="button" class="blog-random-btn" id="blog-random-btn">立即换一篇</button>
+</div>
+
+<script type="application/json" id="blog-random-posts">{{ $urls | jsonify | safeJS }}</script>
+<script>
+(function () {
+  var el = document.getElementById('blog-random-posts');
+  var statusEl = document.getElementById('blog-random-status');
+  var btn = document.getElementById('blog-random-btn');
+  if (!el) return;
+  var posts = [];
+  try { posts = JSON.parse(el.textContent || '[]'); } catch (e) {}
+
+  function jumpRandom() {
+    if (!posts.length) {
+      statusEl.textContent = '目前还没有已发布的文章，先去文章列表逛逛吧。';
+      return;
+    }
+    var last = sessionStorage.getItem('blog_last_random') || '';
+    var pool = posts.length > 1 ? posts.filter(function (p) { return p.url !== last; }) : posts;
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    sessionStorage.setItem('blog_last_random', pick.url);
+    statusEl.textContent = '即将前往：《' + pick.title + '》…';
+    window.location.replace(pick.url);
+  }
+
+  if (btn) btn.addEventListener('click', jumpRandom);
+  if (posts.length && !new URLSearchParams(window.location.search).has('stay')) {
+    setTimeout(jumpRandom, 450);
+  }
+})();
+</script>

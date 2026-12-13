@@ -1,0 +1,17 @@
+# 友情链接数据文件（新增友链只需按格式追加一项）
+- name: 焕昭君的博客
+  url: https://blog.huan666.de/
+  desc: 知行合一，日拱一卒，本站 Hugo 搭建参考教程作者
+  tag: 博客
+- name: 木木木木木
+  url: https://immmmm.com/
+  desc: 不问明天，悠然浪费，中文 Hugo 独立博客玩法先驱
+  tag: 博客
+- name: Hugo 官方网站
+  url: https://gohugo.io/
+  desc: 全球构建速度最快的开源静态网站生成器
+  tag: 官方
+- name: Congo 主题文档
+  url: https://jpanther.github.io/congo/
+  desc: 简洁、轻量、强大的 Tailwind CSS Hugo 主题
+  tag: 主题

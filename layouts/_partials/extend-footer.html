@@ -1,0 +1,70 @@
+{{/* 1. Compile-time site statistics (zero runtime JS cost) */}}
+{{- $posts := where .Site.RegularPages "Section" "posts" -}}
+{{- $totalWords := 0 -}}
+{{- range $posts -}}
+  {{- $totalWords = add $totalWords .WordCount -}}
+{{- end -}}
+{{- $milestone := "笔耕不辍，持续记录中" -}}
+{{- if ge $totalWords 400000 -}}
+  {{- $milestone = "累计字数已媲美一部古典名著" -}}
+{{- else if ge $totalWords 250000 -}}
+  {{- $milestone = "累计字数已超过钱钟书《围城》" -}}
+{{- else if ge $totalWords 120000 -}}
+  {{- $milestone = "累计字数已超过余华《活着》" -}}
+{{- else if ge $totalWords 50000 -}}
+  {{- $milestone = "累计字数已超过《小王子》" -}}
+{{- else if ge $totalWords 10000 -}}
+  {{- $milestone = "已写下万字长卷，继续积累" -}}
+{{- end -}}
+
+<div class="blog-site-stats">
+  共发布 <strong>{{ len $posts }}</strong> 篇文章 · 累计 <strong>{{ $totalWords }}</strong> 字 · {{ $milestone }}
+</div>
+
+{{/* 2. Lightweight native image lightbox (zero external dependencies) */}}
+<div class="blog-lightbox" id="blog-lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+  <button type="button" class="blog-lightbox-close" id="blog-lightbox-close" aria-label="关闭">&times;</button>
+  <img class="blog-lightbox-img" id="blog-lightbox-img" alt="" />
+  <div class="blog-lightbox-caption" id="blog-lightbox-caption"></div>
+</div>
+<script>
+(function () {
+  var overlay = document.getElementById('blog-lightbox');
+  var lbImg = document.getElementById('blog-lightbox-img');
+  var lbCap = document.getElementById('blog-lightbox-caption');
+  var lbClose = document.getElementById('blog-lightbox-close');
+  if (!overlay || !lbImg) return;
+
+  function openLightbox(img) {
+    lbImg.src = img.currentSrc || img.src;
+    lbImg.alt = img.alt || '';
+    var fig = img.closest('figure');
+    var cap = fig && fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent.trim() : (img.alt || '');
+    lbCap.textContent = cap;
+    lbCap.style.display = cap ? 'block' : 'none';
+    overlay.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    overlay.classList.remove('is-open');
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('click', function (e) {
+    var img = e.target.closest('article .prose img:not(.no-lightbox)');
+    if (img && !img.closest('a')) {
+      e.preventDefault();
+      openLightbox(img);
+    }
+  });
+
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay || e.target === lbClose || e.target === lbImg) closeLightbox();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && overlay.classList.contains('is-open')) closeLightbox();
+  });
+})();
+</script>

@@ -1,0 +1,9 @@
+{{/* Adjacent post prefetch for near-instant article navigation */}}
+{{- if and .IsPage (eq .Section "posts") -}}
+  {{- with .NextInSection }}
+    <link rel="prefetch" href="{{ .RelPermalink }}" />
+  {{- end -}}
+  {{- with .PrevInSection }}
+    <link rel="prefetch" href="{{ .RelPermalink }}" />
+  {{- end -}}
+{{- end -}}

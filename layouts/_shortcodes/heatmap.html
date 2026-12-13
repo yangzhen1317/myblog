@@ -1,0 +1,97 @@
+{{/* 零依赖纯 CSS Grid 文章写作热力图（近 52 周，自动适配浅/深色模式） */}}
+{{- $posts := where site.RegularPages "Section" "posts" -}}
+{{- $items := slice -}}
+{{- $totalWords := 0 -}}
+{{- range $posts -}}
+  {{- $totalWords = add $totalWords .WordCount -}}
+  {{- $items = $items | append (dict "date" (.Date.Format "2006-01-02") "title" .Title "url" .RelPermalink) -}}
+{{- end -}}
+
+<div class="blog-heatmap-wrap" id="blog-heatmap">
+  <div class="blog-heatmap-header">
+    <span>近一年写作足迹</span>
+    <span>共 <strong>{{ len $posts }}</strong> 篇 · 累计 <strong>{{ $totalWords }}</strong> 字</span>
+  </div>
+  <div class="blog-heatmap-scroll">
+    <div class="blog-heatmap-months" id="blog-heatmap-months"></div>
+    <div class="blog-heatmap-grid" id="blog-heatmap-grid"></div>
+  </div>
+  <div class="blog-heatmap-footer">
+    <span id="blog-heatmap-tip">悬停或点击高亮方块可查看当天文章</span>
+    <span class="blog-heatmap-legend">
+      少
+      <span class="blog-heatmap-cell" data-level="0"></span>
+      <span class="blog-heatmap-cell" data-level="1"></span>
+      <span class="blog-heatmap-cell" data-level="2"></span>
+      <span class="blog-heatmap-cell" data-level="3"></span>
+      多
+    </span>
+  </div>
+</div>
+
+<script type="application/json" id="blog-heatmap-data">{{ $items | jsonify | safeJS }}</script>
+<script>
+(function () {
+  var dataEl = document.getElementById('blog-heatmap-data');
+  var gridEl = document.getElementById('blog-heatmap-grid');
+  var monthsEl = document.getElementById('blog-heatmap-months');
+  var tipEl = document.getElementById('blog-heatmap-tip');
+  if (!dataEl || !gridEl || !monthsEl) return;
+
+  var posts = [];
+  try { posts = JSON.parse(dataEl.textContent || '[]'); } catch (e) {}
+  var byDate = {};
+  posts.forEach(function (p) {
+    if (!byDate[p.date]) byDate[p.date] = [];
+    byDate[p.date].push(p);
+  });
+
+  function fmt(d) {
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+
+  var today = new Date();
+  today.setHours(0, 0, 0, 0);
+  var start = new Date(today);
+  start.setDate(today.getDate() - 364 - today.getDay());
+
+  var frag = document.createDocumentFragment();
+  var monthLabels = new Array(53).fill('');
+  var lastMonth = -1;
+
+  for (var col = 0; col < 53; col++) {
+    for (var row = 0; row < 7; row++) {
+      var cur = new Date(start);
+      cur.setDate(start.getDate() + col * 7 + row);
+      if (cur > today) continue;
+      if (row === 0 && cur.getMonth() !== lastMonth) {
+        monthLabels[col] = (cur.getMonth() + 1) + '月';
+        lastMonth = cur.getMonth();
+      }
+      var key = fmt(cur);
+      var list = byDate[key] || [];
+      var lvl = list.length >= 3 ? 3 : list.length;
+      var cell = document.createElement('span');
+      cell.className = 'blog-heatmap-cell';
+      cell.dataset.level = String(lvl);
+      var label = list.length
+        ? key + '（' + list.length + ' 篇）：' + list.map(function (x) { return x.title; }).join(' / ')
+        : key + '：暂无发文';
+      cell.title = label;
+      if (list.length) {
+        cell.addEventListener('mouseenter', (function (txt) {
+          return function () { tipEl.textContent = txt; };
+        })(label));
+        cell.addEventListener('click', (function (u) {
+          return function () { window.location.href = u; };
+        })(list[0].url));
+      }
+      frag.appendChild(cell);
+    }
+  }
+  gridEl.appendChild(frag);
+  monthsEl.innerHTML = monthLabels.map(function (m) { return '<span>' + m + '</span>'; }).join('');
+})();
+</script>

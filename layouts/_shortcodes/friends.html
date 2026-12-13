@@ -1,0 +1,22 @@
+{{/* 数据驱动友链卡片网格：读取 data/friends.yaml */}}
+{{- $items := hugo.Data.friends -}}
+{{- if $items -}}
+<div class="blog-card-grid">
+  {{- range $items -}}
+  <a class="blog-card" href="{{ .url }}" target="_blank" rel="noopener noreferrer">
+    {{- if .avatar -}}
+      <img class="blog-card-avatar no-lightbox" src="{{ .avatar }}" alt="{{ .name }}" loading="lazy" decoding="async" />
+    {{- else -}}
+      <span class="blog-card-avatar" aria-hidden="true">{{ substr .name 0 1 }}</span>
+    {{- end -}}
+    <div class="blog-card-body">
+      <div class="blog-card-title-row">
+        <span class="blog-card-title">{{ .name }}</span>
+        {{- with .tag }}<span class="blog-card-tag">{{ . }}</span>{{ end -}}
+      </div>
+      {{- with .desc }}<div class="blog-card-desc">{{ . }}</div>{{ end -}}
+    </div>
+  </a>
+  {{- end -}}
+</div>
+{{- end -}}

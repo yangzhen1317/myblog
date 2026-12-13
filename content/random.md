@@ -1,6 +1,6 @@
 ---
 title: "随便逛逛"
-description: "探索博客内容"
+description: "随机打开一篇博客文章"
 date: 2026-12-13T16:45:00+08:00
 draft: false
 showDate: false
@@ -10,7 +10,9 @@ showPagination: false
 showComments: false
 ---
 
-欢迎随便逛逛！你可以从以下入口浏览本站内容：
+{{< random >}}
+
+或者你也可以直接浏览：
 
 - [全部文章](/posts/)
 - [按分类浏览](/categories/)

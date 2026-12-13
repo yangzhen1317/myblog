@@ -1,0 +1,25 @@
+{{/* 站内文章预览卡片短代码：用法 {{< link "/posts/hugo-blog-guide" >}} */}}
+{{- $target := .Get 0 -}}
+{{- with site.GetPage $target -}}
+  {{- $targetTitle := .Title -}}
+  {{- $images := .Resources.ByType "image" -}}
+  {{- $thumb := $images.GetMatch (.Params.thumbnail | default "*thumb*") | default ($images.GetMatch (.Params.feature | default "*feature*")) | default ($images.GetMatch (.Params.cover | default "*cover*")) -}}
+  {{- $summary := .Description | default (.Summary | plainify) -}}
+  <a class="blog-link-card" href="{{ .RelPermalink }}">
+    <div class="blog-link-card-main">
+      <div class="blog-link-card-label">站内推荐阅读</div>
+      <div class="blog-link-card-title">{{ $targetTitle }}</div>
+      <div class="blog-link-card-meta">
+        {{ .Date.Format "2006-01-02" }} · {{ .WordCount }} 字
+        {{- with .Params.tags }} · {{ range first 3 . }}#{{ . }} {{ end }}{{ end -}}
+      </div>
+      {{- with $summary }}
+        <div class="blog-link-card-summary">{{ . }}</div>
+      {{- end -}}
+    </div>
+    {{- with $thumb -}}
+      {{- $resized := .Resize "320x webp" -}}
+      <img class="blog-link-card-thumb no-lightbox" src="{{ $resized.RelPermalink }}" alt="{{ $targetTitle }}" loading="lazy" decoding="async" />
+    {{- end -}}
+  </a>
+{{- end -}}

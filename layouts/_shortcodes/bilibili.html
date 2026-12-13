@@ -1,0 +1,15 @@
+{{/* 响应式 16:9 B 站视频嵌入短代码：用法 {{< bilibili "BV1xx411c7mD" >}} */}}
+{{- $bvid := .Get 0 -}}
+{{- $page := .Get 1 | default "1" -}}
+{{- if $bvid -}}
+<div class="blog-video-embed">
+  <iframe
+    src="https://player.bilibili.com/player.html?bvid={{ $bvid }}&page={{ $page }}&high_quality=1&danmaku=0&autoplay=0"
+    loading="lazy"
+    referrerpolicy="no-referrer"
+    allowfullscreen="true"
+    sandbox="allow-top-navigation allow-same-origin allow-forms allow-scripts"
+    title="Bilibili Video {{ $bvid }}"
+  ></iframe>
+</div>
+{{- end -}}

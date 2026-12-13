@@ -1,6 +1,6 @@
 ---
 title: "友链"
-description: "友情链接"
+description: "友情链接与值得常逛的独立博客"
 date: 2026-12-13T16:45:00+08:00
 draft: false
 showDate: false
@@ -11,8 +11,17 @@ showPagination: false
 
 ## 友情链接
 
-欢迎交换友链！你可以在下方添加朋友们的博客链接：
+这里收录了对我启发颇深的独立博客与建站资源（由 `data/friends.yaml` 驱动）：
 
-- [Hugo 官方网站](https://gohugo.io/)
-- [Congo 主题文档](https://jpanther.github.io/congo/)
-- [焕昭君的博客](https://blog.huan666.de/)
+{{< friends >}}
+
+## 交换友链
+
+欢迎在下方评论区留言交换友链，格式如下：
+
+```yaml
+- name: 你的站点名称
+  url: https://你的域名/
+  desc: 一句话简介
+  avatar: https://你的头像链接（可选）
+```

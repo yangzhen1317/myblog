@@ -13,6 +13,7 @@ defaultThemeColor = "#FFFFFF"
 
 enableSearch = true
 enableCodeCopy = true
+enableQuicklink = true
 enableImageLazyLoading = true
 enableImageWebp = true
 
