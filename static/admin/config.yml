@@ -8,7 +8,7 @@ backend:
   name: github
   repo: yangzhen1317/myblog
   branch: main
-  base_url: https://cms-auth.biog.ccwu.cc
+  base_url: https://cms-auth.myzhenming.com
   skip_ci: false
   commit_messages:
     create: 'cms: 新增 {{collection}} - {{slug}}'
@@ -26,8 +26,8 @@ media_folder: "static/images/uploads"
 public_folder: "/images/uploads"
 
 # 站点预览与显示地址
-site_url: 'https://blog.biog.ccwu.cc/'
-display_url: 'https://blog.biog.ccwu.cc/'
+site_url: 'https://blog.myzhenming.com/'
+display_url: 'https://blog.myzhenming.com/'
 
 # 发布模式（直接提交至 main 分支触发 GitHub Actions 自动部署）
 publish_mode: simple

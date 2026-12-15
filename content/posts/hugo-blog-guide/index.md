@@ -20,7 +20,7 @@ tags:
 从零搭建一套 **0 服务器成本、秒级构建、自带深浅模式、评论系统、无头可视化后台与全球 HTTPS 加速** 的现代化个人博客。
 {{< /lead >}}
 
-本教程参考了 [焕昭君《Hugo 搭建博客入坑》](https://blog.huan666.de/posts/hugo-blog-setup-guide/) 的整体路线，并结合本站（`https://blog.biog.ccwu.cc/`）从 0 到 1 的完整上线实操编写而成。**文中截图均为真实站点与配置实拍，全部配置均已针对 Hugo `v0.172+`、Congo `v2.14+` 与 Sveltia CMS `5.x` 完成最新适配，照抄零报错。**
+本教程参考了 [焕昭君《Hugo 搭建博客入坑》](https://blog.huan666.de/posts/hugo-blog-setup-guide/) 的整体路线，并结合本站（`https://blog.myzhenming.com/`）从 0 到 1 的完整上线实操编写而成。**文中截图均为真实站点与配置实拍，全部配置均已针对 Hugo `v0.172+`、Congo `v2.14+` 与 Sveltia CMS `5.x` 完成最新适配，照抄零报错。**
 
 ---
 
@@ -32,7 +32,7 @@ tags:
 | **预计耗时** | 约 30 ～ 45 分钟（跟随本教程一步步执行即可一次跑通） |
 | **运行成本** | **0 元/年**（GitHub Pages + GitHub Actions + Giscus + Cloudflare Workers 免费额度完全足够个人博客长期使用；仅自定义域名按需自购） |
 | **技术架构** | `Hugo Extended` + `Congo v2` + `Giscus` + `GitHub Actions & Pages` + `Sveltia CMS 5.x` + `Cloudflare Workers & DNS` |
-| **在线演示** | 博客前台：`https://blog.biog.ccwu.cc/` ｜ 可视化后台：`https://blog.biog.ccwu.cc/admin/` |
+| **在线演示** | 博客前台：`https://blog.myzhenming.com/` ｜ 可视化后台：`https://blog.myzhenming.com/admin/` |
 
 ### 成品实拍一览
 
@@ -189,7 +189,7 @@ myblog/
 
 ```toml
 # 正式上线域名（本地 hugo server 会自动覆盖为 localhost:1313）
-baseURL = "https://blog.biog.ccwu.cc/"
+baseURL = "https://blog.myzhenming.com/"
 
 locale = "zh-Hans"
 defaultContentLanguage = "zh-Hans"
@@ -472,7 +472,7 @@ python tools/add_frontmatter.py content/posts/
 ```
 
 {{< alert "circle-info" >}}
-**开启实时评论邮件提醒**：前往评论仓库右上角点击 **Watch → Custom → 勾选 Discussions**（或选 **All Activity**），并在 GitHub `Settings → Notifications` 确认开启邮件通知。博客上线后还可在评论仓库根目录新建 `giscus.json`（`{"origins": ["https://blog.biog.ccwu.cc"]}`）限定仅允许你的域名加载评论。
+**开启实时评论邮件提醒**：前往评论仓库右上角点击 **Watch → Custom → 勾选 Discussions**（或选 **All Activity**），并在 GitHub `Settings → Notifications` 确认开启邮件通知。博客上线后还可在评论仓库根目录新建 `giscus.json`（`{"origins": ["https://blog.myzhenming.com"]}`）限定仅允许你的域名加载评论。
 {{< /alert >}}
 
 ---
@@ -616,19 +616,19 @@ sequenceDiagram
 
 {{< alert "circle-info" >}}
 **区分两个地址，别混淆**：
-- **CMS 后台管理页面**：`https://blog.biog.ccwu.cc/admin/`（平时打开写文章的地址）
-- **CMS 登录认证接口域名**：`https://cms-auth.biog.ccwu.cc`（仅写在 `config.yml` 的 `base_url` 中负责 OAuth 回调，直接浏览器访问其根路径返回 404 属于正常现象）
+- **CMS 后台管理页面**：`https://blog.myzhenming.com/admin/`（平时打开写文章的地址）
+- **CMS 登录认证接口域名**：`https://cms-auth.myzhenming.com`（仅写在 `config.yml` 的 `base_url` 中负责 OAuth 回调，直接浏览器访问其根路径返回 404 属于正常现象）
 {{< /alert >}}
 
 ### 2. 四步完成部署与配置
 
 1. **部署 `sveltia-cms-auth` 到 Cloudflare Workers**：
    - 使用官方一键部署：[Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/?url=https://github.com/sveltia/sveltia-cms-auth)。
-   - 在 Worker 的 **Settings → Domains & Routes** 绑定你在 Cloudflare 托管的独立子域名（如 `cms-auth.biog.ccwu.cc`），避免国内环境无法直连 `*.workers.dev`。
-   - 添加明文环境变量 `ALLOWED_DOMAINS`，填入允许登录的域名（如 `blog.biog.ccwu.cc, yangzhen1317.github.io, localhost, cms.netlify.com`）。
+   - 在 Worker 的 **Settings → Domains & Routes** 绑定你在 Cloudflare 托管的独立子域名（如 `cms-auth.myzhenming.com`），避免国内环境无法直连 `*.workers.dev`。
+   - 添加明文环境变量 `ALLOWED_DOMAINS`，填入允许登录的域名（如 `blog.myzhenming.com, yangzhen1317.github.io, localhost, cms.netlify.com`）。
 
 2. **创建并按最小权限安装 GitHub App**：
-   - 在 GitHub 创建 GitHub App，**Callback URL** 填写 `https://cms-auth.biog.ccwu.cc/callback`，权限仅勾 `Metadata: Read-only`、`Contents: Read & write`、`Pull requests: Read & write`，记录 **Client ID** 并生成 **Client Secret**。
+   - 在 GitHub 创建 GitHub App，**Callback URL** 填写 `https://cms-auth.myzhenming.com/callback`，权限仅勾 `Metadata: Read-only`、`Contents: Read & write`、`Pull requests: Read & write`，记录 **Client ID** 并生成 **Client Secret**。
    - 点击 **Install App → Only select repositories**，仅授权给博客仓库：
 
    ![GitHub App 最小权限安装实拍](images/06-github-app-install.png "GitHub App 安装实拍：仅授予元数据只读与代码/PR 读写，遵循最小权限原则")
@@ -670,21 +670,21 @@ sequenceDiagram
 
 ## 阶段八：Cloudflare 自定义域名绑定与 HTTPS
 
-以将博客绑定至独立子域名 `blog.biog.ccwu.cc`（保留原有根域名站点不变）为例：
+以将博客绑定至独立子域名 `blog.myzhenming.com`（保留原有根域名站点不变）为例：
 
 1. **Cloudflare 添加 CNAME 解析**：
    - `Type`: `CNAME` ｜ `Name`: `blog` ｜ `Target`: `你的用户名.github.io`
    - 首次绑定先选 **仅 DNS（灰云）**，以便 GitHub 顺利验证 DNS 并签发 HTTPS 证书；证书生效后如开启小黄云代理，需确认 Cloudflare SSL/TLS 模式为 **Full**。
 2. **关闭 Rocket Loader™**：进入 Cloudflare 域名 **Speed → Optimization**，关闭 **Rocket Loader™**，防止重写脚本导致站内搜索或 CMS 异常。
 3. **GitHub Pages 绑定自定义域名并开启 Enforce HTTPS**：
-   进入仓库 **Settings → Pages → Custom domain**，填入 `blog.biog.ccwu.cc` 保存，待显示绿色 `✓ DNS check successful` 后勾选 **Enforce HTTPS**：
+   进入仓库 **Settings → Pages → Custom domain**，填入 `blog.myzhenming.com` 保存，待显示绿色 `✓ DNS check successful` 后勾选 **Enforce HTTPS**：
 
    ![GitHub Pages 自定义域名与 HTTPS 实拍](images/08-github-pages-https.png "GitHub Pages 自定义域名配置实拍：DNS check successful 与 Enforce HTTPS 双绿勾确认")
 
 4. **同步站点配置并推送重建**：
-   - `config/_default/hugo.toml`：`baseURL = "https://blog.biog.ccwu.cc/"`
-   - `static/admin/config.yml`：`site_url` 与 `display_url` 更新为 `https://blog.biog.ccwu.cc/`
-   - 新增 `static/CNAME` 文件，内容写一行 `blog.biog.ccwu.cc`
+   - `config/_default/hugo.toml`：`baseURL = "https://blog.myzhenming.com/"`
+   - `static/admin/config.yml`：`site_url` 与 `display_url` 更新为 `https://blog.myzhenming.com/`
+   - 新增 `static/CNAME` 文件，内容写一行 `blog.myzhenming.com`
    - 推送至 `main` 分支后，GitHub Actions 自动以新域名重建全站链接与 RSS/Sitemap。
 
 ---
@@ -712,7 +712,7 @@ flowchart LR
     M1["方式 A：浏览器打开 /admin/ (Sveltia CMS)"] --> GIT["GitHub 仓库 main 分支"]
     M2["方式 B：本地 Obsidian / VS Code + git push"] --> GIT
     GIT --> GHA["GitHub Actions 自动编译 (约 40 秒)"]
-    GHA --> LIVE["https://blog.biog.ccwu.cc/ 实时更新"]
+    GHA --> LIVE["https://blog.myzhenming.com/ 实时更新"]
 {{< /mermaid >}}
 
 ### 常用命令速查表

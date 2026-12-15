@@ -2,8 +2,8 @@
 
 基于 **Hugo Extended** + **Congo v2** 打造的个人静态博客，集成 **Giscus 评论**、**Sveltia CMS 5.x 无头后台**、**Cloudflare Workers OAuth 认证网关**与 **GitHub Actions + GitHub Pages** 全自动发布流水线。
 
-- **在线博客**：<https://blog.biog.ccwu.cc/>
-- **无头后台（Sveltia CMS）**：<https://blog.biog.ccwu.cc/admin/>
+- **在线博客**：<https://blog.myzhenming.com/>
+- **无头后台（Sveltia CMS）**：<https://blog.myzhenming.com/admin/>
 - **完整架构与目录文档**：[📘 项目结构说明书（PROJECT_STRUCTURE.md）](PROJECT_STRUCTURE.md)
 
 ---
@@ -13,7 +13,7 @@
 - **极速静态构建**：Hugo Extended `v0.172.2` + Go Modules（零 Fork 引入 `congo/v2`），单次全量构建 < 0.5s，原生支持 WebP 图像管线与 KaTeX 数学公式。
 - **双端自适应排版**：融合 `immmmm.com` 中文阅读韵律与 `blog.huan666.de` 宽屏与移动端细节，内置编译期响应式表格、语义化四色提示框、Mermaid 流程图自适应、原生零依赖图片灯箱与悬浮抽屉式可折叠目录（含 Scroll-Spy 与阅读进度条）。
 - **数据驱动扩展组件**：支持近 52 周写作热力图（`{{< heatmap >}}`）、站内文章推荐卡片（`{{< link >}}`）、友链/工具卡片网格（`data/friends.yaml` / `data/tools.yaml`）、B 站视频嵌入（`{{< bilibili >}}`）与随机漫游（`{{< random >}}`）。
-- **无头可视化管理**：Sveltia CMS 5.x 已与仓库 `content/posts/`（Leaf Bundle）、独立页面及 `data/*.yaml` 完成双向同步，经 Cloudflare Workers（`https://cms-auth.biog.ccwu.cc`）完成 GitHub 登录鉴权。
+- **无头可视化管理**：Sveltia CMS 5.x 已与仓库 `content/posts/`（Leaf Bundle）、独立页面及 `data/*.yaml` 完成双向同步，经 Cloudflare Workers（`https://cms-auth.myzhenming.com`）完成 GitHub 登录鉴权。
 - **全自动 CI/CD**：推送至 `main` 分支自动触发 GitHub Actions 构建并发布至 GitHub Pages，零服务器运维成本。
 
 ---

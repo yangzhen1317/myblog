@@ -3,12 +3,12 @@
 | 文档属性 | 内容 |
 | --- | --- |
 | **文档名称** | 小明的博客（myblog）项目结构与架构说明书 |
-| **文档版本** | `v1.0.0` |
-| **代码基线** | `main` 分支（基于 commit `2fcd012` 全量目录审查） |
+| **文档版本** | `v1.2.0` |
+| **代码基线** | `main` 分支（随目录与域名变更持续同步） |
 | **项目仓库** | `https://github.com/yangzhen1317/myblog` |
-| **线上地址** | 前台：`https://blog.biog.ccwu.cc/` ｜ 后台：`https://blog.biog.ccwu.cc/admin/` |
+| **线上地址** | 前台：`https://blog.myzhenming.com/` ｜ 后台：`https://blog.myzhenming.com/admin/` |
 | **技术基线** | Hugo Extended `v0.172.2` · Go `1.26.1` · Congo `v2.14.0` · Sveltia CMS `5.x` |
-| **更新日期** | `2026-12-13` |
+| **更新日期** | `2026-12-16` |
 | **文档状态** | 已发布（随目录结构演进持续维护） |
 
 ---
@@ -37,7 +37,7 @@
 | **Front Matter** | Markdown 文件顶部的 YAML 元数据块（`---` 包裹），声明标题、日期、标签与页面开关。 |
 | **Hugo Pipes** | Hugo 内置资源管线，对 `assets/` 下的 CSS、JS、图片进行合并、压缩、WebP 转码与哈希指纹处理。 |
 | **Headless CMS** | 基于 Git 仓库的无头内容管理系统；本项目使用 **Sveltia CMS 5.x**，通过 GitHub API 直接读写仓库文件。 |
-| **OAuth Gateway** | 托管于 Cloudflare Workers 的 GitHub OAuth 鉴权代理服务（`https://cms-auth.biog.ccwu.cc`）。 |
+| **OAuth Gateway** | 托管于 Cloudflare Workers 的 GitHub OAuth 鉴权代理服务（`https://cms-auth.myzhenming.com`）。 |
 | **ADR** | Architecture Decision Record，架构决策记录，用于留存关键技术选型背后的上下文与权衡。 |
 
 ---
@@ -68,14 +68,14 @@ flowchart TB
     end
 
     subgraph Edge["Cloudflare 边缘与域名层"]
-        DNS["Cloudflare DNS (biog.ccwu.cc)"]
-        Worker["Cloudflare Worker: sveltia-cms-auth (cms-auth.biog.ccwu.cc)"]
+        DNS["Cloudflare DNS (myzhenming.com)"]
+        Worker["Cloudflare Worker: sveltia-cms-auth (cms-auth.myzhenming.com)"]
     end
 
     subgraph GitHub["GitHub 平台层"]
         BlogRepo["博客源码仓库 (yangzhen1317/myblog)"]
         Actions["GitHub Actions (hugo.yaml)"]
-        Pages["GitHub Pages 静态托管 (blog.biog.ccwu.cc)"]
+        Pages["GitHub Pages 静态托管 (blog.myzhenming.com)"]
         GiscusRepo["评论仓库 (yangzhen1317/myblog-comment Discussions)"]
         GHApp["GitHub App: Sveltia-CMS-yangzhen1317"]
     end
@@ -122,7 +122,7 @@ flowchart LR
     Trigger --> GoMod["下载 Go 与 Congo v2 模块"]
     GoMod --> Build["hugo --gc --minify 生成 public/"]
     Build --> Upload["upload-pages-artifact"]
-    Upload --> Deploy["deploy-pages 发布至 blog.biog.ccwu.cc"]
+    Upload --> Deploy["deploy-pages 发布至 blog.myzhenming.com"]
 ```
 
 #### 链路 B：Hugo 编译期资源与内容管线
@@ -222,7 +222,7 @@ myblog/
 │       ├── random.html                   # 零额外请求随机文章跳转组件（含防重复记忆）
 │       └── tools.html                    # 工具与技术栈卡片网格（消费 data/tools.yaml）
 ├── static/                               # 原样拷贝到站点根目录的静态资源
-│   ├── CNAME                             # GitHub Pages 自定义域名声明（blog.biog.ccwu.cc）
+│   ├── CNAME                             # GitHub Pages 自定义域名声明（blog.myzhenming.com）
 │   └── admin/                            # Sveltia CMS 无头后台入口目录
 │       ├── index.html                    # 后台单页入口（引入 @sveltia/cms 最新版）
 │       └── config.yml                    # CMS 集合、字段、媒体与 OAuth 网关核心配置
@@ -259,7 +259,7 @@ myblog/
 
 | 配置文件 | 职责说明 | 关键配置摘要 |
 | --- | --- | --- |
-| [hugo.toml](config/_default/hugo.toml) | 站点全局核心参数 | `baseURL = "https://blog.biog.ccwu.cc/"`、`locale = "zh-Hans"`、`timeZone = "Asia/Shanghai"`、`frontmatter.format = "yaml"`、现代 `[cascade.target.sites.matrix]` CJK 识别、`outputs.home = ["HTML", "RSS", "JSON"]` |
+| [hugo.toml](config/_default/hugo.toml) | 站点全局核心参数 | `baseURL = "https://blog.myzhenming.com/"`、`locale = "zh-Hans"`、`timeZone = "Asia/Shanghai"`、`frontmatter.format = "yaml"`、现代 `[cascade.target.sites.matrix]` CJK 识别、`outputs.home = ["HTML", "RSS", "JSON"]` |
 | [params.toml](config/_default/params.toml) | Congo 主题功能开关 | `colorScheme = "congo"`、`autoSwitchAppearance = true`、`enableSearch`/`enableCodeCopy`/`enableQuicklink`/`enableImageWebp` 全开启、`header.layout = "hybrid"`、`homepage.layout = "profile"`、`article.showTableOfContents = true`、`article.showComments = true` |
 | [markup.toml](config/_default/markup.toml) | Markdown 解析与目录规则 | `goldmark.renderer.unsafe = true`（支持内嵌 HTML）、启用 KaTeX 数学公式透传（`$$` / `\[` / `\(`）、`highlight.noClasses = false`、目录层级 `H2–H4` |
 | [languages.zh-Hans.toml](config/_default/languages.zh-Hans.toml) | 主语言站点与作者资料 | 站点名「小明的博客」、作者「追梦小明」、头像 `img/author.webp`、座右铭与社交链接 |
@@ -401,9 +401,9 @@ hugo mod tidy
 
 | 域名 | DNS 解析方式 | 指向目标 | 职责说明 |
 | --- | --- | --- | --- |
-| `blog.biog.ccwu.cc` | Cloudflare CNAME（DNS Only） | `yangzhen1317.github.io` | 本 Hugo 博客主站，已开启 GitHub Pages Enforce HTTPS |
-| `cms-auth.biog.ccwu.cc` | Cloudflare Worker 自定义域 | Worker `sveltia-cms-auth` | Sveltia CMS 登录 GitHub OAuth 鉴权回调网关 |
-| `biog.ccwu.cc`（根域） | Cloudflare CNAME | `my-blog-source-da4.pages.dev` | 原有独立站点，与本博客子域完全隔离，变更 DNS 时**禁止误动** |
+| `blog.myzhenming.com` | Cloudflare CNAME（DNS Only） | `yangzhen1317.github.io` | 本 Hugo 博客主站，已开启 GitHub Pages Enforce HTTPS |
+| `cms-auth.myzhenming.com` | Cloudflare Worker 自定义域 | Worker `sveltia-cms-auth` | Sveltia CMS 登录 GitHub OAuth 鉴权回调网关 |
+| `myzhenming.com` / `www` | 既有 DNS 记录（保留未改动） | 原有配置（含邮箱 MX/TXT） | 与博客子域隔离，变更博客 DNS 时保持不动 |
 
 ---
 
@@ -414,8 +414,8 @@ hugo mod tidy
 | **ADR-001** | 主题接入方式 | 采用 Go Modules 引入 `congo/v2`，坚持零 Fork 增量覆盖 | 主题可一键升级，自定义改动集中可控；代价是仅能覆写主题预留扩展点或局部模板，不可依赖未编译的 Tailwind 原子类 |
 | **ADR-002** | 文章组织规范 | 全站文章统一迁移为 Hugo Leaf Bundle（`<slug>/index.md`） | 文章与配图高内聚、天然触发 Hugo WebP 管线，且与 Sveltia CMS `path: "{{slug}}/index"` 完美对齐 |
 | **ADR-003** | 响应式表格与前端增强 | 采用 Hugo 编译期 `render-table.html` 钩子 + 零外部库原生 JS/CSS | 首屏零额外第三方脚本体积、无闪烁且加载极快；复杂交互需自行编写精简原生脚本维护 |
-| **ADR-004** | CMS 鉴权代理方案 | 使用 Cloudflare Workers 自定义域 `cms-auth.biog.ccwu.cc` 托管 `sveltia-cms-auth` | 零服务器费用且避免 `*.workers.dev` 在部分网络环境不可达；密钥集中托管于 Cloudflare Secret |
-| **ADR-005** | 域名部署策略 | 博客绑定独立子域 `blog.biog.ccwu.cc` | 完整保留既有根域站点不受影响，后续可按需独立调整 CDN 代理策略 |
+| **ADR-004** | CMS 鉴权代理方案 | 使用 Cloudflare Workers 自定义域 `cms-auth.myzhenming.com` 托管 `sveltia-cms-auth` | 零服务器费用且避免 `*.workers.dev` 在部分网络环境不可达；密钥集中托管于 Cloudflare Secret |
+| **ADR-005** | 域名部署策略 | 博客绑定独立子域 `blog.myzhenming.com` | 完整保留根域与 `www` 及邮箱记录不受影响，后续可按需独立调整 CDN 代理策略 |
 
 ---
 
@@ -423,7 +423,7 @@ hugo mod tidy
 
 ### 7.1 标准扩展操作流程（SOP）
 
-- **新增文章**：推荐登录 `https://blog.biog.ccwu.cc/admin/` 在「📝 博客文章」新建并上传配图，或在本地执行 `hugo new content/posts/<slug>/index.md` 后推送 `main`。
+- **新增文章**：推荐登录 `https://blog.myzhenming.com/admin/` 在「📝 博客文章」新建并上传配图，或在本地执行 `hugo new content/posts/<slug>/index.md` 后推送 `main`。
 - **增删友链 / 工具**：在 CMS「🗂️ 站点数据」可视化编辑，或直接修改 [friends.yaml](data/friends.yaml) / [tools.yaml](data/tools.yaml)。
 - **新增自定义短代码**：在 `layouts/_shortcodes/<name>.html` 新增单文件组件，对应样式追加至 `assets/css/custom.css` 第 6 分区，并在本文档第 3.3.2 节登记用法。
 - **新增自定义社交图标**：将 `fill="currentColor"` 的单色 SVG 放入 `assets/icons/<name>.svg`，再在 `config/_default/languages.zh-Hans.toml` 的 `links` 中按同名引用。
@@ -434,7 +434,7 @@ hugo mod tidy
 
 1. **替换示例社交链接**：[languages.zh-Hans.toml](config/_default/languages.zh-Hans.toml) 中的 `email`（`mailto:huan@huan666.de`）与 `linuxdo`（`https://linux.do/u/huan/summary`）仍为初始教程占位地址，建议替换为个人真实联系方式。
 2. **清理或标注备用部署配置**：根目录存在 [netlify.toml](netlify.toml)（Netlify 备用配置）与 [.pages.yml](.pages.yml)（PagesCMS 备用配置），当前生产链路使用 GitHub Pages + Sveltia CMS；若无多平台备用需求，后续可直接删除以保持根目录极简。
-3. **增强评论源站限制**：建议在评论仓库 `yangzhen1317/myblog-comment` 根目录添加 `giscus.json`（限制 `origins` 仅为 `https://blog.biog.ccwu.cc`）以防止他人盗用评论库。
+3. **增强评论源站限制**：建议在评论仓库 `yangzhen1317/myblog-comment` 根目录添加 `giscus.json`（限制 `origins` 仅为 `https://blog.myzhenming.com`）以防止他人盗用评论库。
 
 ### 7.3 常见故障排查速查
 
@@ -454,4 +454,5 @@ hugo mod tidy
 | --- | --- | --- | --- |
 | `v1.0.0` | `2026-12-13` | 完成全仓目录盘点，初版发布《项目结构说明书》（涵盖架构图、目录树、配置契约、CMS 映射、CI/CD、ADR 与维护治理规范） | `main @ 2fcd012` |
 | `v1.0.1` | `2026-12-13` | 新增根目录 [README.md](README.md) 仓库门面并同步目录树与治理清单 | `main @ a0de9f2` |
-| `v1.1.0` | `2026-12-13` | 落地 `immmmm` P0+P1 现代改良能力：多图相册短代码（`gallery.html`）、外链渲染钩子（`render-link.html`）、GitHub 一键勘误、超 180 天文章时效提醒与全文 RSS（`rss.xml`） | `main` |
+| `v1.1.0` | `2026-12-13` | 落地 `immmmm` P0+P1 现代改良能力：多图相册短代码（`gallery.html`）、外链渲染钩子（`render-link.html`）、GitHub 一键勘误、超 180 天文章时效提醒与全文 RSS（`rss.xml`） | `main @ f465634` |
+| `v1.2.0` | `2026-12-16` | 博客与 CMS OAuth 域名统一迁移至 `blog.myzhenming.com` / `cms-auth.myzhenming.com`，同步移除旧子域 `blog.biog.ccwu.cc` CNAME | `main` |
